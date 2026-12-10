@@ -48,20 +48,24 @@ export function CountdownSection() {
     const el = sectionRef.current;
     if (!el) return;
     const ctx = gsap.context(() => {
-      gsap.from('.cd-card', {
-        y: 32,
-        scale: 0.86,
-        rotateX: -25,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.1,
-        ease: 'back.out(1.6)',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 78%',
-          once: true,
+      gsap.fromTo(
+        '.cd-card',
+        { y: 28, scale: 0.9, opacity: 0 },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: 'back.out(1.5)',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 92%',
+            once: true,
+          },
         },
-      });
+      );
     }, el);
     return () => ctx.revert();
   }, []);

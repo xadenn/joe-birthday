@@ -191,6 +191,7 @@ export default function App() {
   const [surpriseToast, setSurpriseToast] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const heroCopyRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
     if (!entered) return;
@@ -198,15 +199,36 @@ export default function App() {
       duration: 1.2,
       smoothWheel: true,
     });
+    lenisRef.current = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
+    const rafId = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => {
+      cancelAnimationFrame(rafId);
       gsap.ticker.remove(tick);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, [entered]);
+
+  useEffect(() => {
+    if (letterOpen) {
+      lenisRef.current?.stop();
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      lenisRef.current?.start();
+    }
+    return () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      lenisRef.current?.start();
+    };
+  }, [letterOpen]);
 
   useEffect(() => {
     if (!entered || !heroCopyRef.current) return;
@@ -318,21 +340,22 @@ export default function App() {
             </div>
             {/* Smooth black-to-red blend at the bottom */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-[#2b090a]" />
-            <div ref={heroCopyRef} className="pointer-events-none relative z-10 flex flex-col items-center px-6 text-center">
-              <h1 className="hero-anim font-serif-display text-5xl font-bold tracking-tight text-[#f9f3ea] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] sm:text-7xl">
-                Happy Birthday, Sarah
-              </h1>
-              <p className="hero-anim font-hand mt-4 max-w-md text-lg text-[#f6d9d5]/90">
-                Twenty years of you — turn each page, break the seal, and make a wish.
+            <div ref={heroCopyRef} className="pointer-events-none relative z-10 flex max-w-4xl flex-col items-center px-6 text-center">
+              <p className="hero-anim mb-5 text-[11px] font-medium uppercase tracking-[0.34em] text-[#f6d9d5]/75 sm:text-xs">
+                December 14 &middot; Issue No. 20
               </p>
-              <a
-                href="#countdown"
-                onClick={() => haptic('tap')}
-                className="hero-anim pointer-events-auto font-hand mt-8 rounded-full border border-white/25 bg-black/45 px-7 py-2.5 text-lg text-[#f9f3ea] backdrop-blur-sm transition duration-300 hover:scale-105 hover:bg-white/15 active:scale-95"
-              >
-                Begin the Story ↓
-              </a>
+              <h1 className="hero-anim font-serif-display text-5xl font-normal leading-[0.95] tracking-[-0.02em] text-[#f9f3ea] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] sm:text-7xl md:text-8xl">
+                Happy Birthday,{' '}
+                <span className="italic text-[#f6d9d5]">Sarah</span>
+              </h1>
+              <div className="hero-anim my-6 h-px w-16 bg-[#f6d9d5]/40" />
+              <p className="hero-anim font-hand max-w-md text-lg leading-relaxed text-[#f6d9d5]/85 sm:text-xl">
+                Twenty years of warmth, laughter, and the quiet magic you bring to every room.
+              </p>
             </div>
+            <span className="pointer-events-none absolute bottom-10 left-1/2 z-10 -translate-x-1/2 text-[10px] uppercase tracking-[0.3em] text-[#f6d9d5]/55">
+              Scroll to read
+            </span>
           </section>
 
           {/* December 14th Countdown */}
@@ -414,7 +437,10 @@ export default function App() {
           {/* Fullscreen Handwritten Cursive Letter Overlay */}
           {letterOpen && (
             <div
-              className="animate-page-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 sm:p-8"
+              data-lenis-prevent
+              onWheel={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+              className="animate-page-in fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-contain p-4 sm:p-8"
               style={{
                 backgroundImage: "url('/assets/letter-bg.jpg')",
                 backgroundSize: 'cover',
@@ -426,10 +452,12 @@ export default function App() {
             >
               <div className="pointer-events-none fixed inset-0 bg-[#2d0708]/80 backdrop-blur-[2px]" />
               <div
-                className="relative z-10 my-auto max-h-[90svh] w-full max-w-2xl overflow-y-auto rounded-sm border border-[#e3d9c8] bg-[#f8f3e9] px-6 py-10 text-[#4f1416] shadow-[0_30px_90px_rgba(0,0,0,0.65)] sm:px-14 sm:py-14"
+                data-lenis-prevent
+                className="relative z-10 max-h-[86svh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-sm border border-[#e3d9c8] bg-[#f8f3e9] px-6 py-10 text-[#4f1416] shadow-[0_30px_90px_rgba(0,0,0,0.65)] sm:px-14 sm:py-14"
                 style={{
                   backgroundImage:
                     'repeating-linear-gradient(transparent, transparent 35px, rgba(118,34,34,0.08) 36px)',
+                  WebkitOverflowScrolling: 'touch',
                 }}
               >
                 <img

@@ -86,6 +86,7 @@ export interface WaxEnvelopeEnvelope {
     border: boolean
     seal: boolean
     sealSize: number
+    sealText?: string
 }
 
 export interface WaxEnvelopePlacement {
@@ -2019,12 +2020,12 @@ function createEngine(root: HTMLDivElement, canvas: HTMLCanvasElement, initial: 
             root.removeEventListener("selectstart", noSelect)
             canvas.removeEventListener("webglcontextlost", onLost)
             canvas.removeEventListener("webglcontextrestored", onRestored)
-            scene.traverse((o) => {
+            scene.traverse((o: THREE.Object3D) => {
                 const m = o as THREE.Mesh
                 if (m.isMesh) {
                     m.geometry.dispose()
                     const mats = Array.isArray(m.material) ? m.material : [m.material]
-                    mats.forEach((x) => x.dispose())
+                    mats.forEach((x: THREE.Material) => x.dispose())
                 }
             })
             for (const t of allTex) t.t.dispose()

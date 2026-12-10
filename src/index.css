@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@layer base {
+  .font-serif-display {
+    font-family: "Playfair Display", Georgia, serif;
+  }
+  .font-hand {
+    font-family: "Architects Daughter", "Caveat", cursive;
+  }
+  .font-script {
+    font-family: "Caveat", cursive;
+  }
+  .font-calligraphy {
+    font-family: "Sacramento", cursive;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #1a0406;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #8f2d32;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b5454b;
+  }
+}
+
+/* Postage-stamp scalloped edge against #762222 background */
+.stamp-paper {
+  background-color: #f2ebe0;
+  outline: 18px dotted #762222;
+  outline-offset: -9px;
+}
+
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes page-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-float {
+  animation: float-gentle 3.5s ease-in-out infinite;
+}
+
+.animate-page-in {
+  animation: page-fade-in 0.7s ease-out both;
+}
+
+.sarah-journal.jsc-root {
+  background: transparent;
+}
+
+.sarah-journal .jsc-floor {
+  display: none;
+}
+
+.sarah-journal .jsc-page[data-side="l"] .jsc-gutter {
+  background: linear-gradient(90deg, transparent 85%, rgba(90, 58, 38, 0.04) 94%, rgba(70, 42, 26, 0.11) 100%);
+}
+
+.sarah-journal .jsc-page[data-side="r"] .jsc-gutter {
+  background: linear-gradient(270deg, transparent 85%, rgba(90, 58, 38, 0.04) 94%, rgba(70, 42, 26, 0.11) 100%);
+}
+
+.sarah-journal .jsc-page {
+  background: #f6f2ea;
+  box-shadow: inset 0 0 22px rgba(80, 52, 34, 0.05);
+}
+
+.sarah-journal .jsc-page[data-side="l"] {
+  border-left: 5px solid #dfd6c7;
+}
+
+.sarah-journal .jsc-page[data-side="r"] {
+  border-right: 5px solid #dfd6c7;
+}
